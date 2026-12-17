@@ -62,6 +62,14 @@ nav div{max-width:520px;margin:0 auto;display:flex}
 nav button{flex:1;background:none;border:0;font:inherit;font-size:12px;color:var(--mu);cursor:pointer;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button span{font-size:20px}
 nav button.on{color:var(--teal);font-weight:800}
+.spot{position:absolute;border-radius:14px;border:2px solid var(--or);box-shadow:0 0 0 9999px rgba(10,20,40,.66);transition:all .25s;pointer-events:none}
+.ov{position:fixed;inset:0;z-index:50}
+.tip{position:absolute;left:16px;right:16px;max-width:420px;margin:0 auto;background:var(--sf);color:var(--ink);border-radius:16px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.tip p{color:var(--ink);margin:0 0 12px}
+.st{font-size:13px;color:var(--mu);margin-bottom:4px}
+.lk{background:none;border:0;color:var(--mu);font:inherit;cursor:pointer;text-decoration:underline;padding:8px 0}
+.ask{position:fixed;inset:0;z-index:60;background:rgba(10,20,40,.66);display:grid;place-items:center;padding:20px}
+.ask .box{background:var(--sf);border-radius:20px;padding:22px;max-width:380px;width:100%}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -93,6 +101,7 @@ nav button.on{color:var(--teal);font-weight:800}
 <h2 style="margin-top:6px">Perfil y plan</h2>
 <div class="card"><b>Suscripción SpeakPro IA</b><p style="margin:4px 0 0">$14.990 CLP al mes · conversaciones con IA 24/7, feedback inmediato, rutas personalizadas y comunidad de usuarios.</p></div>
 <div class="card"><b>Disponible en Web y App</b><p style="margin:4px 0 0">Esta demo funciona en cualquier celular o computador, desde el navegador.</p></div>
+<button class="btn" id="tbtn">Ver recorrido de la app</button>
 </section>
 
 <section id="v-chat" hidden>
@@ -120,6 +129,8 @@ nav button.on{color:var(--teal);font-weight:800}
 <button data-v="prog"><span>📈</span>Progreso</button>
 <button data-v="prof"><span>👤</span>Perfil</button>
 </div></nav>
+<div class="ask" id="ask" hidden><div class="box"><h2 style="margin:0 0 8px">¡Bienvenido a SpeakPro IA!</h2><p>¿Quieres un recorrido rápido por los puntos principales de la pantalla? Toma menos de un minuto.</p><button class="btn" id="tyes">Sí, mostrar recorrido</button><button class="btn g" id="tno">No, gracias</button></div></div>
+<div class="ov" id="tour" hidden><div class="spot" id="spot"></div><div class="tip" id="tip"><div class="st" id="tst"></div><p id="ttx"></p><div class="row"><button class="lk" id="tskip">Omitir</button><button class="btn" id="tnext" style="margin:0">Siguiente</button></div></div></div>
 
 <script>
 var S=[
@@ -189,7 +200,26 @@ var g=$("mg");g.innerHTML="";m.forEach(function(x){var d=mk("div","mt");d.append
 $("rt").textContent=cur.route+". Es una de las rutas de tu suscripción única.";go("end")}
 document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){go(b.dataset.v)}});
 $("exit").onclick=function(){stop();go("home")};$("again").onclick=function(){start(cur)};$("other").onclick=function(){go("home")};
+var T=[
+{el:function(){return document.querySelector(".logo")},tx:"Esta es SpeakPro IA: aquí practicas inglés para tu trabajo, hablando con una IA."},
+{el:function(){return $("pc").parentNode.parentNode},tx:"Tu plan de hoy: muestra cuántas simulaciones completaste."},
+{el:function(){return $("hl")},tx:"Elige una simulación: reunión, entrevista o llamada con un cliente."},
+{el:function(){return $("hl").firstChild},tx:"Al entrar, responde en inglés tocando una opción y recibe feedback al instante. Con ▶ Escuchar oyes la frase."},
+{el:function(){return document.querySelector("nav div")},tx:"Barra inferior: Aprender (rutas por objetivo), Progreso (tu desempeño) y Perfil (plan y precio)."}];
+var ti=0;
+function tshow(){var s=T[ti],e=s.el();e.scrollIntoView({block:"center"});setTimeout(function(){var r=e.getBoundingClientRect(),h=$("spot"),tp=$("tip");
+h.style.left=(r.left-6)+"px";h.style.top=(r.top-6)+"px";h.style.width=(r.width+12)+"px";h.style.height=(r.height+12)+"px";
+$("tst").textContent="Paso "+(ti+1)+" de "+T.length;$("ttx").textContent=s.tx;$("tnext").textContent=ti===T.length-1?"Listo":"Siguiente";
+var below=r.bottom+tp.offsetHeight+30<window.innerHeight;
+tp.style.top=below?(r.bottom+16)+"px":"auto";tp.style.bottom=below?"auto":(window.innerHeight-r.top+16)+"px"},250)}
+function tstart(){go("home");ti=0;$("ask").hidden=true;$("tour").hidden=false;tshow()}
+function tend(){$("tour").hidden=true;$("ask").hidden=true;window.scrollTo(0,0)}
+$("tyes").onclick=tstart;$("tno").onclick=tend;$("tskip").onclick=tend;$("tbtn").onclick=tstart;
+$("tnext").onclick=function(){if(ti<T.length-1){ti++;tshow()}else tend()};
+window.addEventListener("resize",function(){if(!$("tour").hidden)tshow()});
 learn();plan();
+try{if(!sessionStorage.getItem("sp_t")){$("ask").hidden=false;sessionStorage.setItem("sp_t","1")}}catch(e){$("ask").hidden=false}
 </script>
 </body>
 </html>
+

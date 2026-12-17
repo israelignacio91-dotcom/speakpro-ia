@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>SpeakPro IA · Practica hoy, habla mañana</title>
+<meta name="claude:search" content="Demo interactiva de la app SpeakPro IA para practicar inglés laboral conversando con una IA. Tiene inicio con plan del día, simulaciones (reunión, entrevista, llamada con un cliente), retroalimentación con fluidez, pronunciación, gramática y vocabulario, rutas de aprendizaje y progreso. Diseño de app móvil en azul marino y verde azulado, funciona en cualquier navegador. Similar a Duolingo o a un simulador de entrevistas.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f2f6fb;--sf:#fff;--ink:#13294b;--mu:#586c85;--ln:#d9e4ef;--navy:#13294b;--navy-ink:#fff;--teal:#2a8f7d;--or:#f5a623;--or-ink:#13294b;--ai:#e6f2f0;--warn:#b45309;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1a2e;--sf:#13294b;--ink:#eef5fb;--mu:#a3b8cc;--ln:#264a73;--navy:#1d3a66;--teal:#4cc4a4;--ai:#17406a;--warn:#f0b35a}}
+:root[data-theme="dark"]{--bg:#0b1a2e;--sf:#13294b;--ink:#eef5fb;--mu:#a3b8cc;--ln:#264a73;--navy:#1d3a66;--teal:#4cc4a4;--ai:#17406a;--warn:#f0b35a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{max-width:520px;margin:0 auto;padding:16px 16px 96px}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.sp{width:52px;height:52px;border-radius:14px;background:var(--navy);display:grid;place-items:center;font-weight:800;font-size:26px;letter-spacing:-1px;color:#fff}
+.sp b{color:#5fd0b8;font-weight:800}
+.lt{font-weight:800;font-size:26px;line-height:1;letter-spacing:-.02em}.lt span{font-weight:400}
+.tg{font-size:13px;color:var(--mu);margin-top:3px}
+h1{font-size:clamp(30px,9vw,42px);line-height:1;font-weight:800;letter-spacing:-.025em;margin:6px 0 10px;text-transform:uppercase}
+h1 em{display:block;font-style:normal;color:var(--teal)}
+h2{font-size:19px;margin:22px 0 10px}
+p{margin:0 0 12px;color:var(--mu)}
+.rule{width:52px;height:3px;background:var(--or);margin:0 0 14px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bar{height:7px;background:var(--ln);border-radius:4px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .4s}
+.sim{width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;display:flex;gap:12px;align-items:center}
+.sim:hover,.sim:focus-visible{border-color:var(--teal);outline:none}
+.ic{width:44px;height:44px;border-radius:12px;background:var(--ai);display:grid;place-items:center;font-size:22px;flex:none}
+.sim b{display:block;font-size:17px}.sim span{font-size:14px;color:var(--mu)}
+.ok{margin-left:auto;color:var(--teal);font-weight:800;font-size:14px;white-space:nowrap}
+.btn{display:inline-block;background:var(--or);color:var(--or-ink);border:0;border-radius:12px;padding:14px 20px;font:inherit;font-weight:800;cursor:pointer;margin:6px 8px 0 0}
+.btn.g{background:none;color:var(--ink);border:1.5px solid var(--ink)}
+.live{background:var(--navy);color:var(--navy-ink);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.live small{opacity:.75;display:block}
+.live .row b{font-size:18px}
+.av{width:42px;height:42px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:800}
+.xs{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+.msg{max-width:88%;padding:12px 14px;border-radius:16px;margin:0 0 10px;animation:in .25s}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.msg{animation:none}.bar i{transition:none}}
+.ai{background:var(--ai);border-bottom-left-radius:4px}
+.me{background:var(--navy);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.fb{font-size:14px;margin:-2px 0 12px;padding-left:10px;border-left:3px solid var(--teal);color:var(--mu);max-width:88%}
+.fb.w{border-color:var(--warn)}
+.say{background:none;border:0;color:var(--teal);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:4px 0}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.opt{text-align:left;background:var(--sf);color:var(--ink);border:1.5px solid var(--navy);border-radius:14px;padding:13px 14px;font:inherit;cursor:pointer}
+.opt:hover,.opt:focus-visible{background:var(--navy);color:#fff;outline:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.mt{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+.mt small{color:var(--mu);display:block}.mt b{font-size:26px;color:var(--teal)}
+.big{font-size:60px;font-weight:800;color:var(--teal);line-height:1}
+.note{font-size:12.5px;color:var(--mu);margin-top:14px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--ln);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+nav div{max-width:520px;margin:0 auto;display:flex}
+nav button{flex:1;background:none;border:0;font:inherit;font-size:12px;color:var(--mu);cursor:pointer;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:20px}
+nav button.on{color:var(--teal);font-weight:800}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="logo"><div class="sp" aria-hidden="true">S<b>P</b></div><div><div class="lt">SpeakPro <span>IA</span></div><div class="tg">Practica hoy, habla mañana</div></div></div>
+
+<section id="v-home">
+<h1>Practica. Habla.<em>Transforma tu futuro.</em></h1>
+<div class="rule"></div>
+<p>La plataforma de IA que te ayuda a comunicarte con confianza en inglés.</p>
+<div class="card"><div class="row"><b>Tu plan de hoy</b><span id="pc">0/3</span></div><div class="bar"><i id="pb"></i></div></div>
+<h2>Elige una simulación</h2>
+<div id="hl"></div>
+</section>
+
+<section id="v-learn" hidden>
+<h2 style="margin-top:6px">Rutas de aprendizaje</h2>
+<p>Una suscripción, varias rutas según tu objetivo.</p>
+<div id="ll"></div>
+</section>
+
+<section id="v-prog" hidden>
+<h2 style="margin-top:6px">Tu progreso</h2>
+<div id="pg"></div>
+</section>
+
+<section id="v-prof" hidden>
+<h2 style="margin-top:6px">Perfil y plan</h2>
+<div class="card"><b>Suscripción SpeakPro IA</b><p style="margin:4px 0 0">$14.990 CLP al mes · conversaciones con IA 24/7, feedback inmediato, rutas personalizadas y comunidad de usuarios.</p></div>
+<div class="card"><b>Disponible en Web y App</b><p style="margin:4px 0 0">Esta demo funciona en cualquier celular o computador, desde el navegador.</p></div>
+</section>
+
+<section id="v-chat" hidden>
+<div class="live"><small>Simulación en progreso</small><div class="row"><div><b id="ct"></b><small>Tiempo <span id="tm">00:00</span></small></div><div class="av">SP</div></div><div class="bar" style="background:rgba(255,255,255,.25)"><i id="cb" style="background:#5fd0b8"></i></div><div class="row" style="margin-top:10px"><span></span><button class="xs" id="exit">Salir</button></div></div>
+<div id="log"></div>
+<div class="opts" id="opts"></div>
+<p class="note" id="hint">Toca la respuesta que usarías. Con “Escuchar” oyes la frase en inglés.</p>
+</section>
+
+<section id="v-end" hidden>
+<h2 style="margin-top:6px">¡Buen trabajo!</h2>
+<div class="big" id="sc"></div>
+<p id="vd" style="margin-top:6px"></p>
+<b>Tu desempeño</b>
+<div class="grid" id="mg"></div>
+<div class="card"><b>Tu ruta recomendada</b><p id="rt" style="margin:4px 0 0"></p></div>
+<button class="btn" id="again">Repetir simulación</button><button class="btn g" id="other">Otra simulación</button>
+<p class="note">Demo del prototipo: los porcentajes son simulados a partir de tus respuestas. La app completa evaluará tu voz y tu progreso real.</p>
+</section>
+</div>
+
+<nav id="nav"><div>
+<button data-v="home" class="on"><span>🏠</span>Inicio</button>
+<button data-v="learn"><span>📚</span>Aprender</button>
+<button data-v="prog"><span>📈</span>Progreso</button>
+<button data-v="prof"><span>👤</span>Perfil</button>
+</div></nav>
+
+<script>
+var S=[
+{id:"reunion",t:"Business Meeting",d:"Reunión de equipo · informar avance",e:"💼",route:"Inglés para reuniones · nivel intermedio",
+turns:[
+{ai:"Good morning! Could you give us a quick update on the project?",o:[
+["Sure. We finished the first phase and we are on schedule.",1,"Clara y completa: usas el pasado y un dato concreto."],
+["Yes, project is good, finished.",0,"Falta el artículo (“the project”) y el tiempo verbal. Mejor: “The project is going well.”"]]},
+{ai:"Great. Are there any risks we should know about?",o:[
+["The main risk is a delay in vendor delivery, but we have a backup plan.",1,"Nombras el riesgo y la solución con “but”: suena profesional."],
+["Maybe delay, I don’t know.",0,"Muy vago. En una reunión conviene explicar el riesgo y qué harás."]]},
+{ai:"Thanks. What do you need from the team?",o:[
+["I’d appreciate your feedback on the budget by Friday.",1,"“I’d appreciate” es una forma cortés de pedir, con plazo claro."],
+["Need budget feedback Friday.",0,"Falta el sujeto y la preposición. Suena brusco."]]}]},
+{id:"entrevista",t:"Job Interview",d:"Entrevista de trabajo · tu experiencia",e:"🎯",route:"Inglés para entrevistas · nivel intermedio",
+turns:[
+{ai:"Thanks for coming. Tell me about yourself and your experience.",o:[
+["I have five years of experience in accounting, mainly in audit and tax.",1,"Directa y ordenada: años de experiencia y área."],
+["I am accountant, I work many years.",0,"Falta “an” y “have worked”. Usa “I have five years of experience.”"]]},
+{ai:"What is your greatest strength?",o:[
+["I’m very detail-oriented, which helps me find errors before they become problems.",1,"Fortaleza más beneficio concreto: lo que buscan los entrevistadores."],
+["I am good person and I like work.",0,"Es genérica. Da un ejemplo de cómo tu fortaleza ayuda al equipo."]]},
+{ai:"Do you have any questions for us?",o:[
+["Yes. What would success look like in this role after six months?",1,"Una pregunta que muestra interés y visión de futuro."],
+["No, nothing.",0,"Responder “no” cierra la conversación. Prepara siempre una pregunta."]]}]},
+{id:"cliente",t:"Customer Call",d:"Llamada con un cliente · resolver un problema",e:"📞",route:"Inglés para atención de clientes · nivel básico-intermedio",
+turns:[
+{ai:"Hello, this is Mark. My order has not arrived yet. What happened?",o:[
+["I’m sorry about that, Mark. Let me check the status of your order right now.",1,"Empatía primero, acción después: la combinación ideal."],
+["Sorry. I don’t know. Wait.",0,"Suena seco. Ofrece revisar el caso y explica qué harás."]]},
+{ai:"I needed it yesterday. When will it arrive?",o:[
+["It will arrive tomorrow before noon, and I’ll send you the tracking number today.",1,"Das fecha, hora y un compromiso verificable."],
+["Maybe tomorrow, maybe not.",0,"La incertidumbre sin explicación molesta al cliente."]]},
+{ai:"Okay. Is there anything you can do to make up for the delay?",o:[
+["Absolutely. I can offer you a ten percent discount on your next purchase.",1,"Ofreces una solución concreta con confianza."],
+["No, is not possible.",0,"Mejor ofrecer una alternativa: “What I can do is…”"]]}]}
+];
+var $=function(i){return document.getElementById(i)},cur,idx,pts,done={},tmr,sec;
+var V=["home","learn","prog","prof","chat","end"];
+function go(v){V.forEach(function(x){$("v-"+x).hidden=x!==v});$("nav").hidden=(v==="chat"||v==="end");document.querySelectorAll("nav button").forEach(function(b){b.className=b.dataset.v===v?"on":""});window.scrollTo(0,0);if(v==="home")plan();if(v==="prog")prog()}
+function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
+function stop(){clearInterval(tmr);try{speechSynthesis.cancel()}catch(e){}}
+function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function simBtn(s){var b=mk("button","card sim");b.appendChild(mk("div","ic",s.e));var d=mk("div");d.appendChild(mk("b","",s.t));d.appendChild(mk("span","",s.d));b.appendChild(d);if(done[s.id])b.appendChild(mk("div","ok",done[s.id].pc+"%"));b.onclick=function(){start(s)};return b}
+function plan(){var n=Object.keys(done).length;$("pc").textContent=n+"/3";$("pb").style.width=(n/3*100)+"%";var h=$("hl");h.innerHTML="";S.forEach(function(s){h.appendChild(simBtn(s))})}
+function learn(){var l=$("ll");l.innerHTML="";S.forEach(function(s){var c=mk("div","card");c.appendChild(mk("b","",s.route));c.appendChild(mk("p","",s.d));var b=mk("button","btn","Practicar ahora");b.onclick=function(){start(s)};c.appendChild(b);l.appendChild(c)})}
+function prog(){var p=$("pg");p.innerHTML="";var k=Object.keys(done);if(!k.length){p.appendChild(mk("p","","Completa una simulación para ver tu progreso aquí."));return}
+var avg=Math.round(k.reduce(function(a,x){return a+done[x].base},0)/k.length);var c=mk("div","card");c.appendChild(mk("div","big",avg+"%"));c.appendChild(mk("p","","Promedio de tu desempeño en "+k.length+" de 3 simulaciones. ¡Sigue avanzando!"));p.appendChild(c)}
+function bubble(t,c,ai){var d=mk("div","msg "+c);d.appendChild(mk("div","",t));if(ai){var b=mk("button","say","▶ Escuchar");b.onclick=function(){say(t)};d.appendChild(b)}$("log").appendChild(d);d.scrollIntoView({block:"nearest"})}
+function start(s){cur=s;idx=0;pts=0;sec=0;$("log").innerHTML="";$("ct").textContent=s.t;$("tm").textContent="00:00";stop();tmr=setInterval(function(){sec++;$("tm").textContent=("0"+Math.floor(sec/60)).slice(-2)+":"+("0"+sec%60).slice(-2)},1000);go("chat");turn()}
+function turn(){$("cb").style.width=(idx/cur.turns.length*100)+"%";var t=cur.turns[idx];bubble(t.ai,"ai",true);var o=$("opts");o.innerHTML="";t.o.slice().sort(function(){return Math.random()-.5}).forEach(function(x){var b=mk("button","opt",x[0]);b.onclick=function(){pick(x)};o.appendChild(b)});$("hint").hidden=false}
+function pick(x){$("opts").innerHTML="";$("hint").hidden=true;pts+=x[1];bubble(x[0],"me",false);$("log").appendChild(mk("div","fb"+(x[1]?"":" w"),x[2]));idx++;setTimeout(function(){if(idx<cur.turns.length)turn();else finish()},900)}
+function finish(){stop();$("cb").style.width="100%";var pc=Math.round(pts/cur.turns.length*100),base=Math.round(40+pc*.5);
+var m=[["Fluidez",base],["Pronunciación",base-3],["Gramática",base+3],["Vocabulario",base-5]];done[cur.id]={pc:pc,base:base};
+$("sc").textContent=pc+"%";$("vd").textContent=pc===100?"Excelente: respuestas claras, corteses y completas.":pc>=60?"Buen avance. Con práctica diaria tus respuestas sonarán cada vez más naturales.":"Vas empezando. Repite la simulación y fíjate en el feedback de cada respuesta.";
+var g=$("mg");g.innerHTML="";m.forEach(function(x){var d=mk("div","mt");d.appendChild(mk("small","",x[0]));d.appendChild(mk("b","",x[1]+"%"));g.appendChild(d)});
+$("rt").textContent=cur.route+". Es una de las rutas de tu suscripción única.";go("end")}
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){go(b.dataset.v)}});
+$("exit").onclick=function(){stop();go("home")};$("again").onclick=function(){start(cur)};$("other").onclick=function(){go("home")};
+learn();plan();
+</script>
+</body>
+</html>

@@ -70,6 +70,19 @@ nav button.on{color:var(--teal);font-weight:800}
 .lk{background:none;border:0;color:var(--mu);font:inherit;cursor:pointer;text-decoration:underline;padding:8px 0}
 .ask{position:fixed;inset:0;z-index:60;background:rgba(10,20,40,.66);display:grid;place-items:center;padding:20px}
 .ask .box{background:var(--sf);border-radius:20px;padding:22px;max-width:380px;width:100%}
+.fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:26px;cursor:pointer;box-shadow:0 6px 20px rgba(10,20,40,.35);z-index:40}
+.fab::after{content:"";position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:var(--or)}
+.bot{position:fixed;right:12px;left:12px;max-width:360px;margin-left:auto;bottom:calc(152px + env(safe-area-inset-bottom,0px));height:min(62vh,440px);background:var(--sf);border:1px solid var(--ln);border-radius:18px;box-shadow:0 10px 36px rgba(10,20,40,.35);z-index:41;display:flex;flex-direction:column;overflow:hidden}
+.bh{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--navy);color:#fff}
+.bh small{display:block;opacity:.75;font-size:12px}
+.bh .gx{margin-left:auto;background:none;border:0;color:#fff;font-size:20px;cursor:pointer;padding:4px 8px}
+.bm{flex:1;overflow-y:auto;padding:12px}
+.bb{max-width:88%;padding:9px 12px;border-radius:14px;margin:0 0 8px;font-size:15px}
+.bb.a{background:var(--ai)}.bb.u{background:var(--navy);color:#fff;margin-left:auto}
+.bc{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}
+.bc button{background:var(--sf);border:1.5px solid var(--teal);color:var(--ink);border-radius:16px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+.bi{display:flex;gap:8px;padding:10px;border-top:1px solid var(--ln)}
+.bi input{flex:1;min-width:0;border:1.5px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -132,6 +145,8 @@ nav button.on{color:var(--teal);font-weight:800}
 <div class="ask" id="ask" hidden><div class="box"><h2 style="margin:0 0 8px">¡Bienvenido a SpeakPro IA!</h2><p>¿Quieres un recorrido rápido por los puntos principales de la pantalla? Toma menos de un minuto.</p><button class="btn" id="tyes">Sí, mostrar recorrido</button><button class="btn g" id="tno">No, gracias</button></div></div>
 <div class="ov" id="tour" hidden><div class="spot" id="spot"></div><div class="tip" id="tip"><div class="st" id="tst"></div><p id="ttx"></p><div class="row"><button class="lk" id="tskip">Omitir</button><button class="btn" id="tnext" style="margin:0">Siguiente</button></div></div></div>
 
+<button class="fab" id="fab" aria-label="Abrir asistente">💬</button>
+<div class="bot" id="bot" hidden role="dialog" aria-label="Asistente SpeakPro"><div class="bh"><div class="av" style="width:34px;height:34px;font-size:13px">SP</div><div><b>Asistente SpeakPro</b><small>Resuelve dudas sobre la app</small></div><button class="gx" id="bx" aria-label="Cerrar">✕</button></div><div class="bm" id="bm"></div><div class="bc" id="bc"></div><div class="bi"><input id="bin" type="text" placeholder="Escribe tu pregunta…" autocomplete="off"><button class="btn" id="bsend" style="margin:0;padding:10px 14px">Enviar</button></div></div>
 <script>
 var S=[
 {id:"reunion",t:"Business Meeting",d:"Reunión de equipo · informar avance",e:"💼",route:"Inglés para reuniones · nivel intermedio",
@@ -170,7 +185,7 @@ turns:[
 ];
 var $=function(i){return document.getElementById(i)},cur,idx,pts,done={},tmr,sec;
 var V=["home","learn","prog","prof","chat","end"];
-function go(v){V.forEach(function(x){$("v-"+x).hidden=x!==v});$("nav").hidden=(v==="chat"||v==="end");document.querySelectorAll("nav button").forEach(function(b){b.className=b.dataset.v===v?"on":""});window.scrollTo(0,0);if(v==="home")plan();if(v==="prog")prog()}
+function go(v){V.forEach(function(x){$("v-"+x).hidden=x!==v});$("nav").hidden=(v==="chat"||v==="end");$("fab").hidden=(v==="chat");if(v==="chat")$("bot").hidden=true;document.querySelectorAll("nav button").forEach(function(b){b.className=b.dataset.v===v?"on":""});window.scrollTo(0,0);if(v==="home")plan();if(v==="prog")prog()}
 var voices=[];function lv(){try{voices=speechSynthesis.getVoices()||[]}catch(e){}}lv();try{speechSynthesis.onvoiceschanged=lv}catch(e){}
 var NOAUDIO="Sin audio: sube el volumen y desactiva el modo silencio";
 function say(t,btn){var L="▶ Escuchar",started=false;try{var s=window.speechSynthesis;if(!s||!window.SpeechSynthesisUtterance){btn.textContent=NOAUDIO;return}
@@ -205,7 +220,8 @@ var T=[
 {el:function(){return $("pc").parentNode.parentNode},tx:"Tu plan de hoy: muestra cuántas simulaciones completaste."},
 {el:function(){return $("hl")},tx:"Elige una simulación: reunión, entrevista o llamada con un cliente."},
 {el:function(){return $("hl").firstChild},tx:"Al entrar, responde en inglés tocando una opción y recibe feedback al instante. Con ▶ Escuchar oyes la frase."},
-{el:function(){return document.querySelector("nav div")},tx:"Barra inferior: Aprender (rutas por objetivo), Progreso (tu desempeño) y Perfil (plan y precio)."}];
+{el:function(){return document.querySelector("nav div")},tx:"Barra inferior: Aprender (rutas por objetivo), Progreso (tu desempeño) y Perfil (plan y precio)."},
+{el:function(){return $("fab")},tx:"Este globito es el asistente: pregúntale por el precio, las rutas o cómo funciona la app."}];
 var ti=0;
 function tshow(){var s=T[ti],e=s.el();e.scrollIntoView({block:"center"});setTimeout(function(){var r=e.getBoundingClientRect(),h=$("spot"),tp=$("tip");
 h.style.left=(r.left-6)+"px";h.style.top=(r.top-6)+"px";h.style.width=(r.width+12)+"px";h.style.height=(r.height+12)+"px";
@@ -217,6 +233,28 @@ function tend(){$("tour").hidden=true;$("ask").hidden=true;window.scrollTo(0,0)}
 $("tyes").onclick=tstart;$("tno").onclick=tend;$("tskip").onclick=tend;$("tbtn").onclick=tstart;
 $("tnext").onclick=function(){if(ti<T.length-1){ti++;tshow()}else tend()};
 window.addEventListener("resize",function(){if(!$("tour").hidden)tshow()});
+var KB=[
+{k:["recorrido","tour","guia","tutorial"],t:1,a:"¡Claro! Te muestro el recorrido de la pantalla."},
+{k:["precio","cuesta","costo","valor","suscrip","pagar","cuanto"],a:"SpeakPro IA tiene una sola suscripción de $14.990 CLP al mes, con todas las rutas de aprendizaje y la comunidad de usuarios."},
+{k:["docente","profesor","clase","humano","tutor"],a:"La IA va acompañada de docentes reales: dictan clases grupales en línea de hasta 15 alumnos, resuelven dudas y dan retroalimentación."},
+{k:["pronunci","voz","audio","escuchar","hablar"],a:"En esta demo puedes oír cada frase con ▶ Escuchar. En la app completa se evaluará tu voz: fluidez, pronunciación, gramática y vocabulario."},
+{k:["ruta","objetivo","nivel","aprender"],a:"Con una sola suscripción eliges rutas según tu objetivo: inglés para reuniones, para entrevistas o para atención de clientes."},
+{k:["funciona","que es","simulacion","empiezo","usar"],a:"Eliges una situación real (reunión, entrevista o llamada con un cliente). La IA conversa contigo en inglés, tú respondes y recibes feedback al instante."},
+{k:["disponible","celular","descarg","web","app"],a:"SpeakPro IA estará disponible en Web y App. Esta demo corre en el navegador de cualquier celular o computador."},
+{k:["demo","simulado","real","porcentaje"],a:"Esta es una demo del prototipo: las conversaciones son guiadas y los porcentajes se simulan a partir de tus respuestas."},
+{k:["hola","buenas","hey"],a:"¡Hola! ¿Qué te gustaría saber de SpeakPro IA?"}];
+var FB="No tengo una respuesta exacta para eso en esta demo. Prueba con: precio, rutas, cómo funciona, pronunciación, clases con docentes o el recorrido.";
+function norm(x){return x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function bmsg(t,c){var d=mk("div","bb "+c,t);$("bm").appendChild(d);d.scrollIntoView({block:"nearest"})}
+function bask(q){q=q.trim();if(!q)return;bmsg(q,"u");var n=norm(q),a=null,tr=false;
+for(var i=0;i<KB.length;i++){if(KB[i].k.some(function(w){return n.indexOf(w)>-1})){a=KB[i].a;tr=!!KB[i].t;break}}
+setTimeout(function(){bmsg(a||FB,"a");if(tr)setTimeout(function(){$("bot").hidden=true;tstart()},900)},450)}
+var bopen=false;
+$("fab").onclick=function(){var b=$("bot");b.hidden=!b.hidden;if(!b.hidden&&!bopen){bopen=true;bmsg("¡Hola! Soy el asistente de SpeakPro IA. Respondo dudas con información predefinida de esta demo. ¿Qué quieres saber?","a")}};
+$("bx").onclick=function(){$("bot").hidden=true};
+["¿Cómo funciona?","Precio","Rutas","Pronunciación","Clases con docentes","Ver recorrido"].forEach(function(l){var b=mk("button","",l);b.onclick=function(){bask(l)};$("bc").appendChild(b)});
+$("bsend").onclick=function(){var i=$("bin");bask(i.value);i.value=""};
+$("bin").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();$("bsend").onclick()}};
 learn();plan();
 try{if(!sessionStorage.getItem("sp_t")){$("ask").hidden=false;sessionStorage.setItem("sp_t","1")}}catch(e){$("ask").hidden=false}
 </script>
